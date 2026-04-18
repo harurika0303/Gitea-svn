@@ -537,3 +537,54 @@ git push -u origin main
 ```
 http://localhost:3000/myorg/projectalpha
 ```
+
+## ブランチを切って変更を加える（dev-client コンテナ内で操作）
+
+`main` は保護されているため、変更は必ずフィーチャーブランチ経由で入れます。
+
+### 1. ブランチを作成して変更をコミットする
+
+ProjectAlpha を例に操作します。
+
+```bash
+cd ~/ProjectAlpha
+
+# 最新の main を取得
+git fetch origin
+git checkout -b docs/readme origin/main
+
+# ファイルを変更する（例: README.md を追加）
+cat > README.md << 'EOF'
+# ProjectAlpha
+
+SVN から Git に移行したリポジトリです。
+EOF
+
+git add README.md
+git commit -m "fix:README.md"
+
+# フィーチャーブランチを push する
+git push -u origin docs/readme
+```
+
+### 2. Gitea でプルリクエストを作成する
+
+1. `http://localhost:3000/myorg/projectalpha` を開く
+2. **"プルリクエストを作成"** バナーが表示されていればクリック。表示されない場合は **"プルリクエスト"** タブ → **"新しいプルリクエスト"**
+3. 以下を確認して **"プルリクエストを作成"** をクリックする
+
+   | フィールド       | 確認内容                             |
+   |------------------|--------------------------------------|
+   | **マージ先**     | `main`                               |
+   | **マージ元**     | `docs/readme`                 |
+   | **タイトル**     | 任意（自動入力されているので変更不要）|
+
+### 3. レビューしてマージする
+
+「必要な承認数: 1」に設定しているため、マージには 1 名のレビューが必要です。
+
+1. `root` でログインし、PR ページを開く
+2. **"変更をレビュー"** → **"承認"** を選択して **"レビューを送信"** をクリック
+3. **"マージコミット"** をクリックしてマージする
+
+マージ後、`http://localhost:3000/myorg/projectalpha` の `main` ブランチに変更が反映されていることを確認します。
