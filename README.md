@@ -1,6 +1,6 @@
 # git-svn ハンズオン環境 (Gitea 版)
 
-SVN サーバー (Trac + svnserve) と Git サーバー (Gitea) の 2 コンテナ構成で、
+SVN サーバー (Trac + svnserve)、Git サーバー (Gitea)、開発者クライアントの 3 コンテナ構成で、
 `git-svn` を使った移行を自分で操作して確認できる環境です。
 
 ## 構成
@@ -15,17 +15,20 @@ SVN サーバー (Trac + svnserve) と Git サーバー (Gitea) の 2 コンテ�
 ├── svn-server/                  # SVN + Trac (Debian + svnserve + tracd)
 │   ├── Dockerfile
 │   └── entrypoint.sh
-└── git-server/                  # Gitea + git-svn
-    ├── Dockerfile
-    └── entrypoint.sh
+├── git-server/                  # Gitea + git-svn
+│   ├── Dockerfile
+│   └── entrypoint.sh
+└── dev-client/                  # 開発者クライアント (git + git-svn)
+    └── Dockerfile
 ```
 
 ### コンテナの役割
 
-| コンテナ   | イメージ                 | ポート      | 役割                              |
-|------------|--------------------------|-------------|-----------------------------------|
-| svn-server | Debian Bookworm + Trac   | 3690 / 8080 | SVN リポジトリ公開 + Trac Web UI  |
-| git-server | Gitea + git-svn          | 3000 / 2222 | Gitea Web UI + git-svn 実行環境   |
+| コンテナ    | イメージ                 | ポート      | 役割                              |
+|-------------|--------------------------|-------------|-----------------------------------|
+| svn-server  | Debian Bookworm + Trac   | 3690 / 8080 | SVN リポジトリ公開 + Trac Web UI  |
+| git-server  | Gitea + git-svn          | 3000 / 2222 | Gitea Web UI                      |
+| dev-client  | Debian Bookworm          | (なし)      | 開発者の作業環境 (git-svn clone・git push) |
 
 ### SVN リポジトリ構造 (trunk 直下に複数プロジェクト)
 
@@ -291,7 +294,7 @@ Gitea の動作には MySQL / PostgreSQL / MSSQL / SQLite3 / TiDB のいずれ�
    チーム作成後、チームの **"メンバー"** タブ → `developer` のユーザー名を入力して追加します。
 
 4. **Organization 配下にリポジトリを作成する**（`root` / Owner で操作）  
-   詳細は後述の「[移行手順](#移行手順-git-server-コンテナ内で操作)」の手順 4 を参照してください。
+   詳細は後述の「[移行手順](#移行手順-dev-client-コンテナ内で操作)」の手順 4 を参照してください。
 
 ---
 
@@ -313,15 +316,15 @@ Gitea の動作には MySQL / PostgreSQL / MSSQL / SQLite3 / TiDB のいずれ�
 
 > **メモ:** リポジトリページは push 後に作成されます。事前に Gitea UI でリポジトリを作成しておく必要があります（後述）。
 
-## 移行手順 (git-server コンテナ内で操作)
+## 移行手順 (dev-client コンテナ内で操作)
 
-### 1. git-server コンテナに入る
+### 1. dev-client コンテナに入る
 
 ```bash
-docker exec -it git-server bash
+docker exec -it dev-client bash
 ```
 
-コンテナに入ると `git` および `git svn` が自動で使える状態になっています。
+コンテナに入ると `git`、`git svn`、`svn` が使える状態になっています。
 確認したい場合は `git svn --version` を実行してください。
 
 ### 2. Git の設定

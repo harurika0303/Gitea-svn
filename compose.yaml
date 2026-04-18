@@ -48,6 +48,16 @@ services:
     networks:
       - migration-network
 
+  dev-client:
+    build:
+      context: ./dev-client
+    container_name: dev-client
+    depends_on:
+      - svn-server
+      - git-server
+    networks:
+      - migration-network
+
 volumes:
   gitea-data:
 
